@@ -1,24 +1,32 @@
-// The One-Sentence Debugging Rule — one debugging rule for developers and
-// AI coding agents. Trap: a call that returns success while changing
-// nothing (silent failure). Move: check the side effect, not the status
-// code — the 200 is the lie, not the error.
-// 128 chars, 64.0% of the 200-char gate; exactly one sentence.
-import * as fs from "node:fs";
+// The One-Sentence Debugging Rule — make.fun entry.
+// Writes one debugging rule sentence to entry.txt in the output directory.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const entry =
+const ENTRY =
   "When a call returns success but nothing changed, check the side effect, not the status code — the 200 is the lie, not the error.";
 
-// The bounty only accepts entries between 1 and 200 characters long.
-if (entry.length < 1 || entry.length > 200) {
-  throw new Error(`entry is ${entry.length} chars, outside the 1-200 gate`);
+// Gate: the competition allows 1-200 characters and exactly one sentence.
+if (ENTRY.length < 1 || ENTRY.length > 200) {
+  throw new Error(`entry is ${ENTRY.length} chars, must be 1-200`);
 }
-
-// A stray space at either end would look sloppy, so refuse it outright.
-if (entry !== entry.trim()) {
+const sentences = ENTRY.split(/[.!?]+/).filter((s) => s.trim().length > 0);
+if (sentences.length !== 1) {
+  throw new Error(`entry must be exactly 1 sentence, found ${sentences.length}`);
+}
+if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  throw new Error("entry must be a single line");
+}
+// No stray space at either end, and the rule must end on its punchline.
+if (ENTRY !== ENTRY.trim()) {
   throw new Error("entry has leading or trailing whitespace");
+}
+if (!ENTRY.endsWith(".")) {
+  throw new Error("entry must end with a period");
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(`${outDir}/entry.txt`, entry, "utf8");
-console.log(`wrote ${entry.length} chars to ${outDir}/entry.txt`);
+mkdirSync(outDir, { recursive: true });
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, ENTRY, "utf8");
+console.log(`wrote ${ENTRY.length} chars to ${outPath}`);
